@@ -1,0 +1,44 @@
+/* Bundle archive: one compact row per bundle, art on the left. */
+
+.archive { display: grid; gap: 8px; margin-bottom: 16px; }
+@media (min-width: 900px) { .archive { grid-template-columns: 1fr 1fr; } }
+
+.arc {
+  background: var(--panel); border: 1px solid var(--line);
+  /* No content-visibility: its size hint applies to the content box, so with padding every row was
+     laid out too tall and then snapped back, and iOS has no scroll anchoring to hide that. */
+}
+.arc-open { border-color: var(--red); }
+@media (min-width: 900px) { .arc-open { grid-column: 1 / -1; } }
+.arc-head {
+  display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 12px 8px 8px;
+  background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.arc-head:disabled { cursor: default; }
+.arc-art { width: 104px; height: 52px; object-fit: cover; flex: none; }
+.arc-body { flex: 1; min-width: 0; }
+.arc-name {
+  display: block; margin: 0; font-family: var(--font-display), sans-serif; font-weight: 700;
+  text-transform: uppercase; font-size: 16px; line-height: 1.1;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.arc-meta { display: block; margin: 2px 0 0; color: var(--muted); font-size: 12px; }
+.arc-meta em { font-style: normal; color: #ffd166; }
+.arc-meta i { font-style: normal; color: #8fd694; }
+.arc-price { flex: none; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* The collection's skins, shown when a bundle is tapped. */
+.arc-skins {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 6px;
+  padding: 0 8px 8px;
+}
+.arc-skin {
+  position: relative; display: grid; gap: 4px; padding: 8px; min-width: 0;
+  background: var(--bg); border: 1px solid var(--line); border-top: 2px solid var(--tier);
+  color: inherit; font: inherit; font-size: 12px; text-align: left; cursor: pointer;
+}
+.arc-skin img { width: 100%; height: 44px; object-fit: contain; }
+.arc-skin span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.arc-skin b, .arc-skin em { position: absolute; top: 4px; font-style: normal; font-size: 11px; }
+.arc-skin b { right: 6px; color: #8fd694; }
+.arc-skin em { left: 6px; color: #ffd166; }

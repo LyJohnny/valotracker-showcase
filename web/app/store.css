@@ -1,0 +1,234 @@
+/* Store tab: featured bundles, offer cards, and the skin detail sheet. */
+
+/* ---------- Featured bundles ----------
+   phone/tablet: swipeable carousel when there are several; desktop: side by side. */
+.bundles { margin-bottom: 28px; }
+.bundles-multi {
+  display: grid; grid-auto-flow: column; grid-auto-columns: 88%; gap: 12px;
+  overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
+  margin-left: calc(var(--gutter) * -1); margin-right: calc(var(--gutter) * -1);
+  padding: 0 var(--gutter); scroll-padding: 0 var(--gutter);
+  scrollbar-width: none;
+}
+.bundles-multi::-webkit-scrollbar { display: none; }
+.bundles-multi .bundle { scroll-snap-align: start; min-width: 0; }
+@media (min-width: 600px) { .bundles-multi { grid-auto-columns: 80%; } }
+@media (min-width: 1024px) {
+  .bundles-multi {
+    grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+    overflow: visible; margin: 0 0 28px; padding: 0;
+  }
+}
+.bundle { margin: 0; }
+
+.bundle-hero {
+  position: relative; aspect-ratio: 16 / 9;
+  background: var(--panel) center / cover no-repeat;
+  display: flex; align-items: flex-end;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%);
+}
+.bundles:not(.bundles-multi) .bundle-hero { aspect-ratio: 16 / 9; }
+@media (min-width: 600px) { .bundles:not(.bundles-multi) .bundle-hero { aspect-ratio: 16 / 7; } }
+@media (min-width: 1024px) {
+  .bundles:not(.bundles-multi) .bundle-hero { aspect-ratio: 16 / 6; }
+  .bundles-multi .bundle-hero { aspect-ratio: 16 / 8; }
+}
+.bundle-hero::before {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(0deg, rgba(15, 25, 35, 0.95) 0%, rgba(15, 25, 35, 0.4) 45%, transparent 75%);
+}
+@media (min-width: 600px) {
+  .bundle-hero::before { background: linear-gradient(90deg, rgba(15, 25, 35, 0.92) 0%, rgba(15, 25, 35, 0.35) 55%, transparent 100%); }
+}
+.bundle-info { position: relative; padding: 14px 16px; display: grid; gap: 6px; justify-items: start; }
+@media (min-width: 600px) { .bundle-info { padding: 24px; gap: 8px; } }
+.bundle-info h2 { font-size: clamp(26px, 5vw, 52px); }
+.bundle-info .eyebrow { color: var(--text); }
+.bundle-info .price { font-size: 16px; }
+
+.bundle-items {
+  display: flex; gap: 8px; overflow-x: auto; padding: 8px 0 2px;
+  scroll-snap-type: x proximity; scrollbar-width: thin;
+}
+.bundle-item {
+  flex: 0 0 132px; display: grid; gap: 4px; text-align: left; padding: 8px;
+  background: var(--panel); border: 1px solid var(--line); scroll-snap-align: start;
+}
+@media (min-width: 600px) { .bundle-item { flex-basis: 150px; } }
+.bundle-item .thumb { height: 56px; display: flex; align-items: center; justify-content: center; }
+.bundle-item .thumb img { max-height: 56px; object-fit: contain; }
+.bundle-item-name { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bundle-item .price { font-size: 13px; }
+
+/* ---------- Accessories: sprays, buddies, cards and titles for Kingdom Credits ---------- */
+.acc-grid { display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 600px) { .acc-grid { gap: 14px; grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.acc-item { display: grid; gap: 4px; padding: 8px; background: var(--panel); border: 1px solid var(--line); min-width: 0; }
+.acc-item .thumb { position: relative; height: 72px; display: flex; align-items: center; justify-content: center; }
+.acc-item .thumb img { max-height: 72px; max-width: 100%; object-fit: contain; }
+.acc-item.pending .thumb img { opacity: 0.55; filter: grayscale(0.4); }
+.acc-kind { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.acc-item .price { font-size: 13px; }
+.acc-item { text-align: left; cursor: pointer; }
+@media (hover: hover) { .acc-item:hover { border-color: var(--text); } }
+/* Sprays and buddies are transparent PNGs: a checker-free dark stage, with room around small art. */
+/* Paired with .sheet-media, which comes later in this file: a taller stage, since player cards are portrait. */
+.sheet-media.acc-media { aspect-ratio: 4 / 5; max-height: 60dvh; padding: 16px; background: radial-gradient(circle at 50% 45%, #22313f 0%, #0b1118 75%); }
+.acc-title-text { font-family: var(--font-display), sans-serif; font-size: clamp(28px, 7vw, 56px); text-transform: uppercase; text-align: center; padding: 0 16px; }
+.acc-sheet-price { font-size: 18px; }
+
+/* ---------- Offer cards ----------
+   phone: 2x2 squares · tablet: 2x2 landscape · desktop: 4 across like the in-game store. */
+.grid { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 600px) { .grid { gap: 14px; } .grid-nm { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .grid:not(.grid-nm) { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 340px) { .grid { grid-template-columns: 1fr; } }
+
+.card {
+  position: relative; aspect-ratio: 1 / 1; overflow: hidden; text-align: left; padding: 0; width: 100%;
+  background:
+    radial-gradient(120% 90% at 50% 40%, color-mix(in srgb, var(--tier) 38%, transparent) 0%, transparent 70%),
+    linear-gradient(180deg, var(--panel-2), var(--panel));
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%);
+}
+@media (min-width: 600px) { .card { aspect-ratio: 4 / 3; } }
+.card::after { content: ""; position: absolute; inset: 0; border-bottom: 3px solid var(--tier); pointer-events: none; }
+.card:active { transform: scale(0.98); }
+.card .tier { position: absolute; top: 10px; left: 10px; width: 20px; height: 20px; }
+.card .skin {
+  position: absolute; left: 8%; top: 18%; width: 84%; height: 44%;
+  object-fit: contain; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.55));
+  transition: transform 0.25s ease;
+}
+@media (min-width: 600px) { .card .skin { top: 14%; height: 52%; } }
+.card .meta {
+  position: absolute; left: 10px; right: 10px; bottom: 10px;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+}
+@media (min-width: 600px) {
+  .card .meta { left: 14px; right: 14px; bottom: 12px; flex-direction: row; justify-content: space-between; align-items: flex-end; gap: 8px; }
+}
+.card .name { font-family: var(--font-display), sans-serif; font-weight: 700; text-transform: uppercase; font-size: 16px; line-height: 1.05; }
+@media (min-width: 1024px) { .card .name { font-size: 19px; } }
+
+.card-flags { position: absolute; top: 8px; right: 8px; display: flex; gap: 6px; align-items: center; }
+.flag { font-size: 12px; font-weight: 600; padding: 2px 6px; line-height: 1.4; }
+.star-flag { color: #ffd166; font-size: 16px; padding: 0; }
+.owned-flag { background: rgba(236, 232, 225, 0.16); letter-spacing: 0.06em; font-size: 10px; }
+.discount { background: var(--red); }
+
+@media (hover: hover) {
+  .bundle-item:hover:not(:disabled) { border-color: var(--text); }
+  .card:hover { box-shadow: inset 0 0 0 1px var(--text); }
+  .card:hover .skin { transform: scale(1.06) rotate(-3deg); }
+}
+
+/* ---------- Skin detail sheet ----------
+   phone: bottom sheet · tablet/desktop: centered dialog. */
+.sheet-backdrop {
+  /* Starts below the top edge: a translucent layer over it makes iOS 27 keep a stale blur there after it closes.
+     51px is the shortest top bar (Settings); iOS samples the edge itself, so a taller bar's lower half can dim. */
+  position: fixed; inset: var(--overlay-top) 0 0; z-index: 20; background: rgba(5, 10, 15, 0.8);
+  display: flex; align-items: flex-end; justify-content: center;
+}
+.sheet {
+  position: relative; width: 100%; max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tier) 18%, var(--panel)), var(--panel) 40%);
+  border-top: 3px solid var(--tier);
+  padding: 12px 16px calc(20px + env(safe-area-inset-bottom));
+  display: grid; gap: 12px;
+  animation: sheet-up 0.22s ease-out;
+}
+.sheet-grip { width: 40px; height: 4px; border-radius: 2px; background: var(--line); justify-self: center; }
+@keyframes sheet-up { from { transform: translateY(24px); opacity: 0; } }
+@media (min-width: 600px) {
+  .sheet-backdrop { align-items: center; padding: 24px; }
+  .sheet { width: min(920px, 100%); max-height: 100%; padding: 24px; gap: 16px; }
+  .sheet-grip { display: none; }
+}
+.sheet-close { position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; font-size: 18px; background: rgba(0, 0, 0, 0.3); }
+.sheet-head { display: flex; align-items: center; gap: 12px; padding-right: 48px; }
+.sheet-head img { width: 28px; height: 28px; }
+.sheet-head h2 { font-size: clamp(22px, 4vw, 36px); margin-bottom: 4px; }
+.sheet-media { aspect-ratio: 16 / 9; max-height: 56dvh; background: #000; display: flex; align-items: center; justify-content: center; }
+.sheet-media video, .sheet-media img { width: 100%; height: 100%; object-fit: contain; }
+.sheet-row { display: grid; gap: 8px; }
+.sheet-caption { color: var(--muted); font-size: 13px; margin-top: -4px; }
+.swatches, .levels { display: flex; gap: 8px; flex-wrap: wrap; }
+.swatches button { width: 48px; height: 48px; padding: 3px; border: 2px solid var(--line); }
+.swatches button img { width: 100%; height: 100%; object-fit: cover; }
+.levels { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+.levels button { padding: 8px 12px; min-height: 48px; border: 1px solid var(--line); background: var(--panel-2); display: grid; text-align: left; }
+.levels button small { color: var(--muted); font-size: 11px; }
+.swatches button.active, .levels button.active { border-color: var(--red); box-shadow: inset 0 0 0 1px var(--red); }
+
+/* Landscape phones: keep the video and pickers on one screen. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .sheet-media { max-height: 60dvh; }
+  .topbar { position: static; }
+}
+
+/* ---------- Items newer than the art catalogue ---------- */
+.bundle-hero-pending {
+  background: radial-gradient(120% 140% at 85% 20%, rgba(255, 70, 85, 0.35), transparent 55%),
+              linear-gradient(135deg, #1c2833 0%, #0f1923 70%);
+}
+.bundle-new { color: var(--muted); font-size: 12px; letter-spacing: 0.04em; }
+.bundle-item .thumb { position: relative; }
+.bundle-item.pending .thumb img { opacity: 0.55; filter: grayscale(0.4); }
+.thumb-kind { width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid var(--line); color: var(--muted); font-family: var(--font-display), sans-serif; font-size: 20px; }
+.new-flag { position: absolute; top: 0; right: 0; padding: 1px 5px; background: #ffd166; color: #0f1923; font-style: normal; font-size: 9px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.flag.new-flag { position: static; }
+.card.pending { cursor: default; }
+.card.pending .skin { opacity: 0.6; filter: grayscale(0.4); }
+
+/* ---------- Shop history ----------
+   Rows like the bundle archive's; phone: one column · desktop: two. */
+.hist-intro { color: var(--muted); line-height: 1.55; margin: 0 0 16px; max-width: 72ch; }
+.hist-intro strong { color: var(--text); }
+.hist-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 28px; }
+@media (min-width: 600px) { .hist-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.hist-stats div { background: var(--panel); border: 1px solid var(--line); padding: 10px 12px; display: grid; gap: 2px; }
+.hist-stats strong { font-family: var(--font-display), sans-serif; font-size: 28px; line-height: 1; font-variant-numeric: tabular-nums; }
+.hist-stats span { color: var(--muted); font-size: 12px; }
+.hist-section { margin-bottom: 28px; }
+.hist-section .chips { margin-bottom: 10px; }
+
+.hist-rows { display: grid; gap: 6px; }
+@media (min-width: 900px) { .hist-rows { grid-template-columns: 1fr 1fr; } }
+.hist-row {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-width: 0; padding: 8px 12px 8px 8px; text-align: left;
+  background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--tier);
+}
+.hist-row > img, .hist-row > span:first-child { width: 88px; height: 36px; object-fit: contain; flex: none; }
+.hist-row.pending { cursor: default; }
+.hist-row.pending > img { opacity: 0.55; filter: grayscale(0.4); }
+.hist-body { flex: 1; min-width: 0; }
+.hist-name {
+  display: block; font-family: var(--font-display), sans-serif; font-weight: 700; text-transform: uppercase;
+  font-size: 16px; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.hist-name em { font-style: normal; color: #ffd166; }
+.hist-meta { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; }
+.hist-meta b { color: var(--text); }
+.hist-meta em { font-style: normal; color: #ffd166; }
+.hist-meta i { font-style: normal; color: #8fd694; }
+.hist-price { flex: none; font-weight: 600; font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.hist-tiers { display: grid; gap: 8px; }
+.hist-tier { display: grid; grid-template-columns: 22px minmax(92px, 9em) 1fr 3.5em; align-items: center; gap: 10px; }
+.hist-tier img { width: 22px; height: 22px; }
+.hist-tier-name { display: grid; font-weight: 600; font-size: 14px; }
+.hist-tier small { color: var(--muted); font-size: 11px; font-weight: 400; }
+.hist-bar { height: 10px; background: var(--panel); }
+.hist-bar span { display: block; height: 100%; min-width: 2px; background: var(--tier); }
+.hist-tier-count { display: grid; justify-items: end; font-variant-numeric: tabular-nums; font-weight: 600; }
+
+.hist-art-none { display: block; background: var(--panel-2); }
+.hist-runs { display: grid; gap: 8px; }
+.hist-run-head { margin: 0; padding: 10px 12px; color: var(--muted); font-size: 13px; }
+.hist-offer-price { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+
+@media (hover: hover) {
+  .hist-row:hover:not(.pending) { border-color: var(--text); border-left-color: var(--tier); }
+}
