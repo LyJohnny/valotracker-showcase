@@ -32,7 +32,7 @@ async function trimImages(cache) {
   await trim(cache, IMG_MAX);
 }
 
-// Wishlist alerts sent by the daily cron.
+// Shop alerts sent by the daily cron.
 self.addEventListener('push', e => {
   let data = { title: 'ValoTracker', body: 'Your shop changed.' };
   try { data = { ...data, ...e.data.json() }; } catch {}
@@ -40,7 +40,9 @@ self.addEventListener('push', e => {
     body: data.body,
     icon: '/icons/192',
     badge: '/icons/192',
-    tag: 'vshop-wishlist',
+    // A tag of its own per push: a notification that shares the tag of one still in Notification Center
+    // replaces it silently, with no banner or sound, so a day left unread hid every push after it.
+    tag: `vshop-${Date.now()}`,
   }));
 });
 

@@ -7,6 +7,16 @@ import type { AlertSent } from './shop-alert';
 const SUBS_KEY = 'push-subs.json';
 const SENT_KEY = 'push-sent.json';
 const KEYS_KEY = 'push-keys.json';
+const LOG_KEY = 'push-log.json';
+const LOG_MAX = 60;
+
+// High urgency: Apple treats a normal-urgency web push as power-considerate, free to delay or batch it
+// (low power, overnight), which showed as shop pings arriving some days and not others. A shop ping is
+// stale by the next reset, so it isn't kept for weeks either.
+const SEND_OPTIONS = { urgency: 'high' as const, TTL: 12 * 3600 };
+
+/** What the push service answered for one send, kept so a missed day can be looked into later. */
+interface PushLogEntry { at: string; title: string; results: { device: number; status: number | string }[] }
 
 interface Vapid { publicKey: string; privateKey: string }
 let cached: Vapid | null = null;
@@ -63,19 +73,29 @@ export async function notify(title: string, body: string) {
   if (!subs.length) return 0;
   const payload = JSON.stringify({ title, body });
   const alive: PushSubscription[] = [];
+  const results: PushLogEntry['results'] = [];
   let sent = 0;
+  let n = 0;
   for (const sub of subs) {
     try {
-      await webpush.sendNotification(sub, payload);
+      const res = await webpush.sendNotification(sub, payload, SEND_OPTIONS);
+      results.push({ device: n, status: res.statusCode });
       alive.push(sub);
       sent++;
     } catch (e) {
       const status = (e as { statusCode?: number }).statusCode;
+      results.push({ device: n, status: status ?? String(e).slice(0, 120) });
       if (status !== 404 && status !== 410) alive.push(sub); // keep unless the endpoint is gone
       console.error('[push]', status ?? e, (e as { body?: string }).body ?? '');
     }
+    n++;
   }
   if (alive.length !== subs.length) await writeJson(SUBS_KEY, alive);
+  // Vercel keeps logs an hour; this keeps the last couple of months of answers. A failed write must
+  // not turn a delivered push into an error.
+  const log = (await readJson<PushLogEntry[]>(LOG_KEY).catch(() => null)) ?? [];
+  log.push({ at: new Date().toISOString(), title, results });
+  await writeJson(LOG_KEY, log.slice(-LOG_MAX)).catch(e => console.error('[push-log]', e));
   return sent;
 }
 

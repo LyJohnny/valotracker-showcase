@@ -29,6 +29,8 @@ export interface FriendStatus {
 
 interface MatchPresence {
   sessionLoopState?: string;
+  partyOwnerMatchScoreAllyTeam?: number;
+  partyOwnerMatchScoreEnemyTeam?: number;
   matchMap?: string;
   queueId?: string;
   provisioningFlow?: string;
@@ -37,6 +39,10 @@ interface MatchPresence {
 
 interface PartyPresence {
   partyState?: string;
+  partyOwnerMatchScoreAllyTeam?: number;
+  partyOwnerMatchScoreEnemyTeam?: number;
+  partyOwnerMatchMap?: string;
+  queueId?: string;
   partySize?: number;
   partyOwnerSessionLoopState?: string;
 }
@@ -72,7 +78,7 @@ const MODE_NAMES: Record<string, string> = {
   '': 'Custom',
 };
 
-interface MapInfo { displayName: string; mapUrl: string; listViewIcon: string | null; splash: string | null }
+export interface MapInfo { displayName: string; mapUrl: string; listViewIcon: string | null; splash: string | null }
 interface TierInfo { tier: number; tierName: string; smallIcon: string | null }
 
 let mapsMemo: { at: number; value: Promise<MapInfo[]> } | null = null;
@@ -105,19 +111,24 @@ function tiers() {
   return tiersMemo.value;
 }
 
-function describe(presence: Presence | undefined, mapList: MapInfo[]) {
+const firstNumber = (...values: unknown[]) => values.find((v): v is number => typeof v === 'number' && Number.isFinite(v));
+const firstString = (...values: unknown[]) => values.find((v): v is string => typeof v === 'string' && v !== '');
+
+export function describe(presence: Presence | undefined, mapList: MapInfo[]) {
   const data = (presence?.data ?? {}) as Record<string, unknown>;
   const match = (data.matchPresenceData ?? {}) as MatchPresence;
   const party = (data.partyPresenceData ?? {}) as PartyPresence;
   const player = (data.playerPresenceData ?? {}) as PlayerPresence;
 
   const loop = match.sessionLoopState ?? party.partyOwnerSessionLoopState ?? '';
-  const queue = (match.queueId ?? (data.queueId as string) ?? '').toLowerCase();
+  const queue = (firstString(match.queueId, party.queueId, data.queueId) ?? '').toLowerCase();
   const mode = MODE_NAMES[queue] ?? (queue ? queue : null);
-  const mapPath = match.matchMap ?? '';
+  const mapPath = firstString(match.matchMap, party.partyOwnerMatchMap, data.matchMap) ?? '';
   const map = mapList.find(m => m.mapUrl === mapPath) ?? null;
-  const ally = data.partyOwnerMatchScoreAllyTeam as number | undefined;
-  const enemy = data.partyOwnerMatchScoreEnemyTeam as number | undefined;
+  // The live score sat at the top level in the older flat payload; the nested one moved fields into
+  // the party/match blocks. Read whichever is there, so a format change can't hide the score again.
+  const ally = firstNumber(party.partyOwnerMatchScoreAllyTeam, match.partyOwnerMatchScoreAllyTeam, data.partyOwnerMatchScoreAllyTeam);
+  const enemy = firstNumber(party.partyOwnerMatchScoreEnemyTeam, match.partyOwnerMatchScoreEnemyTeam, data.partyOwnerMatchScoreEnemyTeam);
   const score: [number, number] | null = loop === 'INGAME' && typeof ally === 'number' ? [ally, enemy ?? 0] : null;
 
   const target = WIN_TARGET[queue];
