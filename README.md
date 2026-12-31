@@ -1,60 +1,48 @@
 # ValoTracker
 
-A personal Valorant companion app: my daily store, match stats and skin collection in one installable web app, with a push notification the minute the shop resets.
+A Valorant companion app I built in my spare time: my daily store, match stats and skin collection in one web app I can install on my phone, with an alert when the shop resets.
 
-I built it for myself, so it signs in to **one Riot account, the owner's**. This repo shows how it works and how to run your own copy; there's no shared hosted version to sign up for.
+It signs in to one Riot account, the owner's, so there's no shared version to sign up for. You can try it with demo data or run your own copy.
 
 ![Desktop: the Store](docs/desktop-store.png)
 
-![Desktop: Stats](docs/desktop-stats.png)
-
-![Phone layout: Store, Stats and Collection](docs/screenshots.png)
+| Phone: Store, Stats and Skins | Desktop: Stats |
+|---|---|
+| ![Phone layout: Store, Stats and Skins](docs/screenshots.png) | ![Desktop: Stats](docs/desktop-stats.png) |
 
 ## What it does
 
-| Screen | Highlights |
-|---|---|
-| **Store** | Daily offers, featured bundles, Night Market and the Accessories tab, with the wallet and a reset countdown in local time. An archive of every bundle ever released, and a shop history that counts how often each skin has come up. |
-| **Skins** | All ~1,400 skins, weapon by weapon like the in-game collection. Owned skins are detected from the account; star any skin to wishlist it. |
-| **Stats** | Rank and RR trend, K/D, HS%, KAST, first bloods, clutches and a dozen more, per act and playlist. Full scoreboards, round-by-round timelines, and an "MMR & Coach" view that estimates hidden MMR from RR gains. |
-| **Friends** | Live friend status from Riot's chat service, profiles and recent games. |
-| **Alerts** | A push when a wishlisted skin is in the shop, or an optional daily summary of everything that reset: daily offers, a Night Market opening, a new bundle, a new Accessories week. |
+- **Store.** Daily offers, bundles, Night Market and accessories, with a countdown to the reset. Keeps a history of past shops and an archive of past bundles.
+- **Skins.** Every skin, weapon by weapon, with the ones you own marked. Star a skin to wishlist it.
+- **Stats.** Rank and RR trend, K/D, headshot %, clutches and more, per act and playlist, with full scoreboards and round timelines.
+- **Friends.** Who's online, plus profiles and recent games.
+- **Alerts.** A notification when a wishlisted skin is in your shop, or a daily summary of what reset.
 
-## How it's built
+## Try the demo
 
-- **Next.js 16** (App Router, TypeScript), installable as a **PWA**: offline support, a service-worker image cache, web push, an animated cold-launch splash, swipe between tabs, and updates that reach an already-open app without reinstalling.
-- **Vercel** hosts the app; **Supabase** stores everything as key/value JSON behind two `SECURITY DEFINER` functions, so the public API key alone can read nothing.
-- **Riot sign-in without a password:** a local script opens Riot's own login page, captures the session cookies and uploads them, AES-256-GCM encrypted at rest. The server swaps them for short-lived tokens and persists the cookies Riot rotates on every refresh.
-- **On-time alerts:** Vercel's free cron fires anywhere within its hour, so Supabase `pg_cron` calls a lightweight endpoint at 00:01 UTC instead, with a retry. It sends exactly one push per daily rotation, however often it runs.
-- **Stats history beyond Riot's window:** Riot only serves recent matches, so every match is stored as it's seen, slimmed at ingest, with versioned summaries that rebuild themselves when a new stat is added.
-- **280+ unit tests** (Vitest) against a fake Riot API.
-
-## Run it locally (demo data, no Riot account needed)
-
-Needs Node 22+.
+Needs Node 22 or later. No Riot account needed; the data is made up.
 
 ```bash
 git clone https://github.com/LyJohnny/valotracker-showcase.git
 cd valotracker-showcase/web
 npm install
-node scripts/seed-demo.mjs   # fills .data/ with an invented account: a shop, 40+ matches, shop history
-npm run dev                  # http://localhost:3000
-npm test                     # the test suite
+node scripts/seed-demo.mjs
+npm run dev
 ```
 
-With no Supabase variables set, the app stores data in `web/.data/` and the login gate is off.
+Then open http://localhost:3000.
 
-Using an AI coding agent? Hand it [SETUP.md](SETUP.md): the same steps, written for the agent, with the rules it should follow.
+## Run your own copy
 
-## Run it with your own account
+[SETUP.md](SETUP.md) covers using your own Riot account on your computer, then putting it online so you can install it on your phone. It's written so you can hand it to an AI coding agent, or follow it yourself.
 
-1. **Locally:** `npm run link` opens Riot's sign-in in Chrome and saves the session to `.data/`. Then `npm run dev`, and the app shows your real store.
-2. **Deployed, to install it on your phone:**
-   - **Supabase:** create a project, run `supabase/migration.sql`, and register a database secret as described at the top of that file. Optionally run `supabase/cron.sql` (with your app's URL) for alerts on the minute.
-   - **Vercel:** new project with root `web/`. Set these environment variables: `APP_PASSPHRASE` (the app's login), `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `VSHOP_DB_SECRET`, `VSHOP_ENCRYPTION_KEY` (32 random bytes, base64), `CRON_SECRET`, plus `VAPID_PUBLIC_KEY`/`VAPID_PRIVATE_KEY` for push.
-   - Put `VSHOP_URL=https://<your-app>.vercel.app` and `VSHOP_PASSPHRASE=<same passphrase>` in `web/.env.local`, then run `npm run link`; the session goes to your deployment instead of `.data/`.
+## Tech stack
 
-Always set `APP_PASSPHRASE` on a deployment: a deployed copy without one answers 503 rather than run unprotected.
+Next.js, React and TypeScript, installable as a PWA with offline support and web push. Hosted on Vercel, with Supabase (Postgres) for storage. Tested with Vitest.
+
+## How I built it
+
+I built ValoTracker with Claude Code as my coding agent.
 
 ## Disclaimer
 
