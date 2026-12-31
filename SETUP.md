@@ -14,7 +14,7 @@ Hand this file to your coding agent (Claude Code, Codex, Cursor, …) with a mes
 
 ## Stage 1: demo (no Riot account, ~3 minutes)
 
-Needs Node 22 or newer (`node -v`).
+Needs Node 22.9 or newer (`node -v`).
 
 ```bash
 cd web
@@ -25,7 +25,7 @@ npm run dev
 ```
 
 Check: `npm test` passes, and http://localhost:3000 shows a store, stats and skins for "DemoPlayer#DEMO".
-Data lives in `web/.data/`; with no Supabase variables set there's no login screen.
+Data lives in `web/.data/`; with no `APP_PASSPHRASE` set there's no login screen.
 
 A red "Issues" badge in the corner during `npm run dev` is a known harmless hydration warning from the
 launch splash. The app works.
