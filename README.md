@@ -44,6 +44,8 @@ npm test                     # the test suite
 
 With no Supabase variables set, the app stores data in `web/.data/` and the login gate is off.
 
+Using an AI coding agent? Hand it [SETUP.md](SETUP.md): the same steps, written for the agent, with the rules it should follow.
+
 ## Run it with your own account
 
 1. **Locally:** `npm run link` opens Riot's sign-in in Chrome and saves the session to `.data/`. Then `npm run dev`, and the app shows your real store.
