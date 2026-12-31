@@ -14,7 +14,7 @@ Hand this file to your coding agent (Claude Code, Codex, Cursor, …) with a mes
 
 ## Stage 1: demo (no Riot account, ~3 minutes)
 
-Needs Node 22.9 or newer (`node -v`).
+Needs Node 22.13 or newer (`node -v`).
 
 ```bash
 cd web

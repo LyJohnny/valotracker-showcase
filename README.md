@@ -20,7 +20,7 @@ It signs in to one Riot account, the owner's, so there's no shared version to si
 
 ## Try the demo
 
-Needs Node 22.9 or later. No Riot account needed; the data is made up.
+Needs Node 22.13 or later. No Riot account needed; the data is made up.
 
 ```bash
 git clone https://github.com/LyJohnny/valotracker-showcase.git
